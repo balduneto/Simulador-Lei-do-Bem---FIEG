@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Didático | Lei do Bem na Indústria</title>
+    <!-- Carregando TailwindCSS para o design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carregando a fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilo para os blocos de FAQ (details/summary) */
+        details > summary {
+            cursor: pointer;
+            list-style: none; /* Remove o marcador padrão */
+        }
+        details > summary::-webkit-details-marker {
+            display: none; /* Remove o marcador no Chrome */
+        }
+        details > summary::before {
+            content: '►'; /* Marcador personalizado */
+            margin-right: 0.5rem;
+            font-size: 0.8em;
+            transition: transform 0.2s;
+        }
+        details[open] > summary::before {
+            transform: rotate(90deg);
+        }
+        /* Ocultar setas de input[type=number] */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield; /* Firefox */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 p-4 md:p-10">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl p-6 md:p-10">
+
+        <!-- Bloco da Logo (NOVO) -->
+        <div class="flex justify-center mb-4">
+            <img src="https://i.postimg.cc/4yFwJkvQ/SELO-FIEG-75-ANOS-COLOR.png" 
+                 alt="Logomarca FIEG 75 Anos" 
+                 class="h-16 md:h-20 object-contain"
+                 onerror="this.style.display='none'"> <!-- Fallback caso a imagem falhe -->
+        </div>
+
+        <!-- Bloco de Título (MODIFICADO) -->
+        <div class="text-center border-b-2 border-blue-600 pb-4 mb-6">
+            <!-- Lado Esquerdo: Título e Subtítulo -->
+            <div>
+                <h1 class="text-3xl md:text-4xl font-bold text-blue-800">Simulador Didático: Lei do Bem na Indústria</h1>
+                <p class="text-lg text-gray-600 mt-2">Entenda e simule o impacto do principal incentivo à inovação (P&D) do Brasil.</p>
+            </div>
+            <!-- Lado Direito: Logo (REMOVIDO DAQUI) -->
+        </div>
+
+        <!-- Bloco 1: Elegibilidade -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-3">Bloco 1: Verificação de Elegibilidade</h2>
+            <p class="text-gray-600 mb-4">
+                Antes de tudo, a Lei do Bem (Lei nº 11.196/2005) possui regras de entrada claras. O benefício fiscal principal (dedução adicional) é exclusivo para empresas em um regime tributário específico e com regularidade fiscal.
+            </p>
+            <p class="text-blue-700 font-medium mb-6">Por favor, selecione as duas opções abaixo para verificar se sua indústria pode prosseguir:</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="regimeTributario" class="block text-sm font-medium text-gray-700 mb-1">1. Qual o regime tributário da sua indústria?</label>
+                    <select id="regimeTributario" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="nao_se_aplica">Selecione...</option>
+                        <option value="lucro_real">Lucro Real</option>
+                        <option value="lucro_presumido">Lucro Presumido</option>
+                        <option value="simples_nacional">Simples Nacional</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="regularidadeFiscal" class="block text-sm font-medium text-gray-700 mb-1">2. A empresa possui regularidade fiscal (CND em dia)?</label>
+                    <select id="regularidadeFiscal" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="nao_se_aplica">Selecione...</option>
+                        <option value="sim">Sim, está em dia</option>
+                        <option value="nao">Não, possui pendências</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Mensagem de Inelegibilidade -->
+            <div id="elegibilidadeError" class="mt-6 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-lg hidden">
+                <h4 class="font-bold">Atenção: Inelegível para o Benefício Principal</h4>
+                <p id="elegibilidadeMsg" class="text-sm">O principal benefício da Lei do Bem (dedução adicional de IRPJ/CSLL) é restrito a empresas no <strong class="font-semibold">Lucro Real</strong> e com <strong class="font-semibold">Regularidade Fiscal</strong>. Empresas no Simples ou Presumido não acessam este incentivo.</p>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal da Simulação (Oculto até ser elegível) -->
+        <div id="simulatorCore" class="hidden">
+
+            <!-- Bloco 2: Perfil da Indústria -->
+            <div class="mb-8 pt-6 border-t">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Bloco 2: Perfil da sua Indústria</h2>
+                <p class="text-gray-600 mb-4">
+                    Com a elegibilidade confirmada, vamos entender seu contexto. O setor industrial e o porte influenciam os tipos de projetos de P&D e o impacto estratégico do incentivo. A localização, como Goiás, pode ter ecossistemas de apoio específicos (ICTs, SENAI, FAPEG).
+                </p>
+                <p class="text-blue-700 font-medium mb-6">Escolha o segmento e o porte para contextualizar a simulação:</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="segmentoIndustrial" class="block text-sm font-medium text-gray-700 mb-1">Segmento Industrial</label>
+                        <select id="segmentoIndustrial" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="outros">Outros</option>
+                            <option value="alimentos_bebidas">Alimentos e Bebidas</option>
+                            <option value="quimico_farmaceutico">Químico / Farmacêutico</option>
+                            <option value="metalmecanico">Metalmecânico</option>
+                            <option value="agroindustria">Agroindústria</option>
+                            <option value="software_ti">Software e TI (P&D)</option>
+                            <option value="automotivo">Automotivo (Rota 2030)</option>
+                            <option value="mineracao">Mineração</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="porteEmpresa" class="block text-sm font-medium text-gray-700 mb-1">Porte (classificação BNDES/IBGE)</label>
+                        <select id="porteEmpresa" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="grande">Grande</option>
+                            <option value="media">Média</option>
+                            <option value="pequena">Pequena</option>
+                            <option value="micro">Micro</option>
+                        </select>
+                        <p class="text-xs text-gray-500 mt-1">Nota: Micro/Pequenas raramente estão no Lucro Real, mas se estiverem, são elegíveis.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloco 3: Investimento e Base de Cálculo -->
+            <div class="mb-8 pt-6 border-t">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Bloco 3: O Investimento em P&D (Base de Cálculo)</h2>
+                <p class="text-gray-600 mb-4">
+                    Este é o coração da Lei do Bem. O benefício é calculado sobre as despesas <strong class="font-semibold">diretamente</strong> ligadas aos seus projetos de P&D (pesquisa básica, aplicada, desenvolvimento experimental, prototipagem). Despesas rotineiras ou operacionais não entram.
+                </p>
+                <p class="text-blue-700 font-medium mb-6">Selecione as faixas de valores que mais se aproximam da sua realidade no último ano:</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Coluna de Inputs -->
+                    <div class="space-y-4">
+                        <div>
+                            <label for="lucroRealTributavel" class="block text-sm font-medium text-gray-700 mb-1">Qual o seu Lucro Real Tributável (Faixa)?</label>
+                            <select id="lucroRealTributavel" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="0">Selecione uma faixa...</option>
+                                <option value="500000">Até R$ 500 mil</option>
+                                <option value="1000000">R$ 500 mil - R$ 1 milhão</option>
+                                <option value="5000000">R$ 1 milhão - R$ 5 milhões</option>
+                                <option value="10000000">R$ 5 milhões - R$ 10 milhões</option>
+                                <option value="50000000">R$ 10 milhões - R$ 50 milhões</option>
+                                <option value="100000000">Acima de R$ 50 milhões</option>
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">O benefício (dedução) não pode gerar prejuízo fiscal. Este é o seu teto.</p>
+                        </div>
+                        
+                        <div>
+                            <label for="despesasPD" class="block text-sm font-medium text-gray-700 mb-1">Despesas Elegíveis em P&D no ano (Faixa)</label>
+                            <select id="despesasPD" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="0">Selecione uma faixa...</option>
+                                <option value="100000">Até R$ 100 mil</option>
+                                <option value="500000">R$ 100 mil - R$ 500 mil</option>
+                                <option value="1000000">R$ 500 mil - R$ 1 milhão</option>
+                                <option value="3000000">R$ 1 milhão - R$ 3 milhões</option>
+                                <option value="5000000">R$ 3 milhões - R$ 5 milhões</option>
+                                <option value="10000000">Acima de R$ 5 milhões</option>
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">Soma de salários (CLT P&D), materiais, serviços de terceiros (ICTs), etc.</p>
+                        </div>
+
+                        <div>
+                            <label for="despesasEquipamentos" class="block text-sm font-medium text-gray-700 mb-1">Compra de Equipamentos para P&D no ano (Faixa)</label>
+                            <select id="despesasEquipamentos" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="0">Nenhuma compra este ano</option>
+                                <option value="50000">Até R$ 50 mil</option>
+                                <option value="100000">R$ 50 mil - R$ 100 mil</option>
+                                <option value="250000">R$ 100 mil - R$ 250 mil</option>
+                                <option value="500000">R$ 250 mil - R$ 500 mil</option>
+                                <option value="1000000">Acima de R$ 500 mil</option>
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">Usado para o benefício de IPI e Depreciação Acelerada.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Coluna de Percentual -->
+                    <div class="bg-blue-50 p-4 rounded-lg shadow-inner">
+                        <label for="percentualAdicional" class="block text-sm font-medium text-gray-700 mb-2">Qual o Percentual de Dedução Adicional?</label>
+                        <p class="text-sm text-gray-600 mb-3">O padrão é 60%. Pode chegar a 100% se houver aumento de pesquisadores (CLT) ou registro de patentes/cultivares.</p>
+                        <select id="percentualAdicional" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="0.6">60% (Padrão)</option>
+                            <option value="0.7">70%</option>
+                            <option value="0.8">80% (Ex: Aumento de pesquisadores)</option>
+                            <option value="0.9">90%</option>
+                            <option value="1.0">100% (Ex: Aumento de pesquisadores + Patente)</option>
+                        </select>
+                        <p class="text-xs text-gray-500 mt-3">
+                            <strong class="font-semibold">Didática:</strong> Se você gastou R$ 100 mil em P&D, você já deduz R$ 100 mil como despesa normal. A Lei do Bem permite deduzir <strong class="font-semibold">MAIS</strong> R$ 60 mil (60%), totalizando R$ 160 mil em deduções na base do IRPJ/CSLL.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloco 4: Resultados da Simulação -->
+            <div id="resultsCore" class="mb-8 pt-6 border-t border-blue-600 hidden">
+                <h2 class="text-2xl font-bold text-blue-800 mb-4">Bloco 4: Resultados da Simulação</h2>
+                <p class="text-gray-600 mb-6">
+                    Com base nos valores informados, este é o impacto financeiro e fiscal da Lei do Bem. O valor principal é a <strong class="font-semibold">Economia Efetiva</strong>, que representa o imposto (IRPJ/CSLL) que sua indústria deixará de pagar.
+                </p>
+                
+                <div class="bg-green-50 border-l-4 border-green-500 p-6 rounded-lg shadow-md mb-6">
+                    <h3 class="text-xl font-semibold text-green-800 mb-2">Economia Efetiva (IRPJ/CSLL)</h3>
+                    <p class="text-4xl font-bold text-green-700" id="resultadoEconomia">R$ 0,00</p>
+                    <p class="text-gray-600 mt-2">Este é o valor real que sua indústria deixará de pagar em impostos (IRPJ+CSLL) este ano, graças à Lei do Bem.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Detalhes do Cálculo -->
+                    <div class="bg-gray-50 p-4 rounded-lg shadow-inner">
+                        <h4 class="text-lg font-semibold text-gray-700 mb-3">Detalhes do Cálculo (IRPJ/CSLL)</h4>
+                        <div class="space-y-2 text-sm">
+                            <p class="flex justify-between">
+                                <span class="text-gray-600">Total Despesas P&D:</span>
+                                <strong id="resultadoTotalPD" class="font-medium text-gray-900">R$ 0,00</strong>
+                            </p>
+                            <p class="flex justify-between">
+                                <span class="text-gray-600">Percentual Adicional:</span>
+                                <strong id="resultadoPercentual" class="font-medium text-gray-900">60%</strong>
+                            </p>
+                            <p class="flex justify-between border-t pt-2">
+                                <span class="text-gray-600">Dedução Adicional (Base):</span>
+                                <strong id="resultadoDeducaoBase" class="font-medium text-gray-900">R$ 0,00</strong>
+                            </p>
+                            <p class="flex justify-between">
+                                <span class="text-gray-600">Lucro Tributável Informado:</span>
+                                <strong id="resultadoLucro" class="font-medium text-gray-900">R$ 0,00</strong>
+                            </p>
+                            <p class="flex justify-between text-blue-700 border-t pt-2">
+                                <span class="font-semibold">Dedução Efetiva Aplicada:</span>
+                                <strong id="resultadoDeducaoEfetiva" class="font-semibold">R$ 0,00</strong>
+                            </p>
+                            <p class="flex justify-between">
+                                <span class="text-gray-600">Alíquota (34% sobre dedução):</span>
+                                <strong id="resultadoEconomiaDetalhe" class="font-medium text-gray-900">R$ 0,00</strong>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Outros Benefícios -->
+                    <div class="bg-gray-50 p-4 rounded-lg shadow-inner">
+                        <h4 class="text-lg font-semibold text-gray-700 mb-3">Outros Benefícios (Fluxo de Caixa)</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <strong class="text-blue-700">Redução de 50% IPI:</strong>
+                                <p id="resultadoIPI" class="text-sm text-gray-800">R$ 0,00 (sobre R$ 0,00 em equipamentos)</p>
+                            </div>
+                            <div>
+                                <strong class="text-blue-700">Depreciação Acelerada:</strong>
+                                <p id="resultadoDepreciacao" class="text-sm text-gray-800">R$ 0,00 (quota integral no ano)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloco 5: Recomendação Estratégica (NOVO BLOCO) -->
+            <div id="recomendacaoCore" class="mb-8 pt-6 border-t border-dashed border-blue-400 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Bloco 5: Recomendação Estratégica</h2>
+                <p class="text-gray-600 mb-6">
+                    A simulação numérica é o primeiro passo. Agora, com base no seu Porte, Segmento e Volume de investimento, veja uma recomendação estratégica <strong class="font-semibold">focada em ações práticas</strong> para maximizar o retorno e reduzir riscos fiscais.
+                </p>
+                <div class="bg-blue-50 p-6 rounded-lg shadow-inner space-y-4 text-gray-700" id="recomendacaoEstrategica">
+                    <!-- O conteúdo será gerado pelo JavaScript -->
+                </div>
+            </div>
+
+            <!-- Bloco 5: Impacto Setorial (Ilustrativo) -->
+            <div id="impactCore" class="mb-8 pt-6 border-t hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Bloco 6: Impacto e Contexto Setorial (Ilustrativo)</h2>
+                <p class="text-gray-600 mb-6">
+                    Nenhum P&D ocorre no vácuo. O seu segmento industrial (Bloco 2) e o volume do seu investimento (Bloco 3) posicionam sua empresa de forma única. Esta é uma análise <strong class="font-semibold">ilustrativa</strong> de como o mercado utiliza a Lei do Bem, com base em dados públicos (MCTI).
+                </p>
+                <div class="bg-indigo-50 p-6 rounded-lg shadow-inner space-y-4">
+                    <div>
+                        <h4 class="font-semibold text-indigo-800">Comparativo Setorial</h4>
+                        <p id="impactoSetor" class="text-sm text-indigo-700">Selecione um segmento para análise.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-indigo-800">Volume de Investimento</h4>
+                        <p id="impactoVolume" class="text-sm text-indigo-700">Insira um valor de P&D para análise.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-indigo-800">Importância Estratégica</h4>
+                        <p id="impactoEstrategia" class="text-sm text-indigo-700">...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloco 6: Dúvidas Frequentes (FAQ) -->
+            <div class="mb-8 pt-6 border-t">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Bloco 7: Solucionando Dúvidas</h2>
+                <p class="text-gray-600 mb-6">
+                    Respostas diretas para as perguntas mais comuns sobre a Lei do Bem. <strong class="font-semibold text-blue-700">Clique em qualquer pergunta abaixo</strong> para revelar a resposta.
+                </p>
+                <div class="space-y-3">
+                    <details class="bg-gray-50 p-3 rounded-lg hover:bg-gray-100 transition">
+                        <summary class="font-semibold text-gray-700">Posso acumular a Lei do Bem com outros incentivos (ex: Rota 2030, Lei de Informática)?</summary>
+                        <div class="pt-2 text-sm text-gray-600 border-t mt-2">
+                            Pode combinar instrumentos, mas <strong class="font-semibold">não pode</strong> usar a mesma despesa para dois incentivos federais distintos. Se você recebe subvenção (ex: FINEP, EMBRAPII), a parte subvencionada <strong class="font-semibold">não entra</strong> na base de cálculo da Lei do Bem.
+                        </div>
+                    </details>
+                    <details class="bg-gray-50 p-3 rounded-lg hover:bg-gray-100 transition">
+                        <summary class="font-semibold text-gray-700">Preciso de aprovação prévia do MCTI ou Receita Federal?</summary>
+                        <div class="pt-2 text-sm text-gray-600 border-t mt-2">
+                            Não. Este é um dos maiores trunfos da lei. A empresa <strong class="font-semibold">auto-aplica</strong> o benefício na sua apuração de IRPJ/CSLL (no e-LALUR/e-LACS). O reporte ao MCTI (FormP&D) é feito <strong class="font-semibold">no ano seguinte</strong> (ex-post), para fins de verificação e estatística.
+                        </div>
+                    </details>
+                    <details class="bg-gray-50 p-3 rounded-lg hover:bg-gray-100 transition">
+                        <summary class="font-semibold text-gray-700">A Lei do Bem é um empréstimo? Tem prazo para "pagar"?</summary>
+                        <div class="pt-2 text-sm text-gray-600 border-t mt-2">
+                            Não. Não é empréstimo, subvenção ou parcelamento. É um <strong class="font-semibold">incentivo fiscal</strong>. O "pagamento" é, na verdade, um <strong class="font-semibold">não-pagamento</strong>: você simplesmente paga menos IRPJ/CSLL no ajuste do mesmo ano-calendário em que realizou os gastos com P&D.
+                        </div>
+                    </details>
+                    <details class="bg-gray-50 p-3 rounded-lg hover:bg-gray-100 transition">
+                        <summary class="font-semibold text-gray-700">Sou Micro/Pequena Indústria (Simples/Presumido). Estou fora?</summary>
+                        <div class="pt-2 text-sm text-gray-600 border-t mt-2">
+                            Do benefício principal (dedução de IRPJ/CSLL), sim. Mas você pode se beneficiar <strong class="font-semibold">indiretamente</strong>:
+                            <br>1. Sendo contratada por uma empresa "âncora" (no Lucro Real) para executar P&D.
+                            <br>2. Buscando parcerias com ICTs (SENAI, EMBRAPII, Universidades) que são financiadas por editais.
+                            <br>3. Se seu P&D é relevante, vale simular se a migração para o Lucro Real (para usar a Lei do Bem) compensa o custo de compliance.
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Bloco 7: Checklist de Operacionalização -->
+            <div class="mb-8 pt-6 border-t">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Bloco 8: Checklist Rápido para Não Errar</h2>
+                <p class="text-gray-600 mb-6">
+                    O benefício da Lei do Bem é automático (auto-aplicável), mas não é livre de fiscalização. Para garantir a segurança fiscal (evitar glosas), a <strong class="font-semibold">organização e a geração de provas (dossiê)</strong> são fundamentais. Use este checklist como ponto de partida.
+                </p>
+                <ul class="list-none space-y-3">
+                    <li class="flex items-start p-3 bg-blue-50 rounded-lg">
+                        <span class="text-blue-500 mr-3">✅</span>
+                        <span>Defina projetos com <strong class="font-semibold">incerteza técnica</strong> e objetivos claros (não é melhoria contínua de rotina).</span>
+                    </li>
+                    <li class="flex items-start p-3 bg-blue-50 rounded-lg">
+                        <span class="text-blue-500 mr-3">✅</span>
+                        <span>Implemente <strong class="font-semibold">Timesheet (planilha de horas)</strong> por pessoa/projeto, com aprovação técnica. É a prova de alocação de RH.</span>
+                    </li>
+                    <li class="flex items-start p-3 bg-blue-50 rounded-lg">
+                        <span class="text-blue-500 mr-3">✅</span>
+                        <span>Tenha <strong class="font-semibold">Contratos Técnicos</strong> claros para P&D com terceiros (ICTs, Universidades, etc.), detalhando o escopo.</span>
+                    </li>
+                    <li class="flex items-start p-3 bg-blue-50 rounded-lg">
+                        <span class="text-blue-500 mr-3">✅</span>
+                        <span>Crie um <strong class="font-semibold">Centro de Custo</strong> ou controle patrimonial (tombamento) para bens de P&D (para IPI e depreciação).</span>
+                    </li>
+                    <li class="flex items-start p-3 bg-blue-50 rounded-lg">
+                        <span class="text-blue-500 mr-3">✅</span>
+                        <span>Guarde o <strong class="font-semibold">Dossiê Probatório</strong> por 5 anos (laudos, atas, logs, NF, protótipos).</span>
+                    </li>
+                </ul>
+            </div>
+
+        </div> <!-- Fim do [simulatorCore] -->
+
+        <!-- Rodapé -->
+        <footer class="mt-10 pt-6 border-t text-center">
+            <p class="text-sm text-gray-500">
+                Este é um simulador <strong class="font-semibold">didático e ilustrativo</strong>. Ele não substitui consultoria contábil/fiscal especializada.
+                Baseado nos arts. 17-26 da Lei nº 11.196/2005 e regulamentações do MCTI e RFB.
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Função para formatar valores como BRL (Real Brasileiro)
+        function formatBRL(value) {
+            if (isNaN(value)) value = 0;
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        // Função para "desformatar" BRL para número (simplificado) - REMOVIDA
+        /*
+        function parseCurrency(value) {
+            if (!value) return 0;
+            return parseFloat(value.replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]+/g,"")) || 0;
+        }
+        */
+
+        // Função principal da simulação
+        function simular() {
+            // 1. Verificar Elegibilidade
+            const regime = document.getElementById('regimeTributario').value;
+            const regularidade = document.getElementById('regularidadeFiscal').value;
+            const simulatorCore = document.getElementById('simulatorCore');
+            const elegibilidadeError = document.getElementById('elegibilidadeError');
+            const elegibilidadeMsg = document.getElementById('elegibilidadeMsg');
+
+            let isElegivel = true;
+            let errorMsg = "";
+
+            if (regime !== 'lucro_real') {
+                isElegivel = false;
+                errorMsg = "O principal benefício da Lei do Bem (dedução adicional) é restrito a empresas no <strong>Lucro Real</strong>.";
+            } else if (regularidade === 'nao') {
+                isElegivel = false;
+                errorMsg = "A fruição dos benefícios exige <strong>Regularidade Fiscal</strong> (CND em dia).";
+            } else if (regime === 'nao_se_aplica' || regularidade === 'nao_se_aplica') {
+                isElegivel = false;
+                errorMsg = "Selecione as opções de elegibilidade para continuar.";
+            }
+
+
+            if (!isElegivel) {
+                simulatorCore.classList.add('hidden');
+                elegibilidadeMsg.innerHTML = errorMsg;
+                elegibilidadeError.classList.remove('hidden');
+                // Limpa resultados se ficar inelegível
+                document.getElementById('resultsCore').classList.add('hidden');
+                document.getElementById('impactCore').classList.add('hidden');
+                document.getElementById('recomendacaoCore').classList.add('hidden'); // Ocultar recomendação
+                return;
+            } else {
+                simulatorCore.classList.remove('hidden');
+                elegibilidadeError.classList.add('hidden');
+            }
+
+            // 2. Obter Valores de Input
+            const lucroRealTributavel = parseFloat(document.getElementById('lucroRealTributavel').value) || 0;
+            const despesasPD = parseFloat(document.getElementById('despesasPD').value) || 0;
+            const despesasEquipamentos = parseFloat(document.getElementById('despesasEquipamentos').value) || 0;
+            const percentualAdicional = parseFloat(document.getElementById('percentualAdicional').value);
+            const segmento = document.getElementById('segmentoIndustrial').value;
+
+            // 3. Realizar Cálculos
+            const deducaoAdicionalBase = despesasPD * percentualAdicional;
+            
+            // A dedução adicional não pode reduzir o lucro real a ponto de gerar prejuízo (simplificação didática)
+            // O benefício é sobre o IRPJ/CSLL devidos.
+            // A dedução adicional é limitada ao próprio Lucro Real do período.
+            const deducaoEfetivaAplicada = Math.min(deducaoAdicionalBase, lucroRealTributavel);
+            
+            // A economia é 34% (alíquota IRPJ+CSLL) sobre a dedução adicional efetivamente aplicada
+            const economiaEfetiva = deducaoEfetivaAplicada * 0.34;
+
+            // Outros benefícios
+            const economiaIPI = despesasEquipamentos * 0.50; // Simplificação (50% de redução do IPI)
+            const depreciacaoAcelerada = despesasEquipamentos;
+
+            // 4. Exibir Resultados (Bloco 4)
+            const resultsCore = document.getElementById('resultsCore');
+            const recomendacaoCore = document.getElementById('recomendacaoCore'); // NOVO: Bloco de Recomendação
+            
+            if (despesasPD > 0 || despesasEquipamentos > 0) {
+                resultsCore.classList.remove('hidden');
+                
+                document.getElementById('resultadoEconomia').innerText = formatBRL(economiaEfetiva);
+                document.getElementById('resultadoTotalPD').innerText = formatBRL(despesasPD);
+                document.getElementById('resultadoPercentual').innerText = (percentualAdicional * 100).toFixed(0) + '%';
+                document.getElementById('resultadoDeducaoBase').innerText = formatBRL(deducaoAdicionalBase);
+                document.getElementById('resultadoLucro').innerText = formatBRL(lucroRealTributavel);
+                document.getElementById('resultadoDeducaoEfetiva').innerText = formatBRL(deducaoEfetivaAplicada);
+                document.getElementById('resultadoEconomiaDetalhe').innerText = formatBRL(economiaEfetiva);
+
+                document.getElementById('resultadoIPI').innerText = `${formatBRL(economiaIPI)} (sobre ${formatBRL(despesasEquipamentos)} em equipamentos)`;
+                document.getElementById('resultadoDepreciacao').innerText = `${formatBRL(depreciacaoAcelerada)} (quota integral no ano)`;
+
+                // 4.5 Gerar Recomendação Estratégica (Bloco 5)
+                const porteEl = document.getElementById('porteEmpresa');
+                const porteTexto = porteEl.options[porteEl.selectedIndex].text;
+                
+                const segmentoEl = document.getElementById('segmentoIndustrial');
+                const segmentoTexto = segmentoEl.options[segmentoEl.selectedIndex].text;
+
+                let recomendacaoHTML = `<p class="mb-3">Para uma indústria de porte <strong class="font-semibold">${porteTexto}</strong> no segmento de <strong class="font-semibold">${segmentoTexto}</strong>, a estratégia mais eficiente é:</p>`;
+                
+                if (percentualAdicional < 0.8) {
+                    recomendacaoHTML += `<p class="mb-2"><strong class="text-blue-700">Ação Imediata (Alavancagem):</strong> Seu benefício está no padrão (60-70%). A forma mais rápida de aumentar o retorno é buscar os 80% ou 100% de adicional. <strong class="font-semibold">Avalie a contratação de pesquisadores (CLT, mestres/doutores)</strong>, pois isso gera o maior ganho percentual.</p>`;
+                } else {
+                    recomendacaoHTML += `<p class="mb-2"><strong class="text-blue-700">Manutenção (Governança):</strong> Você já utiliza o percentual máximo (80-100%). Seu foco deve ser <strong class="font-semibold">100% em governança e compliance</strong>. Mantenha o dossiê probatório (laudos, atas, logs) impecável para garantir a segurança fiscal do benefício, pois valores altos atraem mais escrutínio.</p>`;
+                }
+
+                if (despesasPD < 1000000) {
+                    recomendacaoHTML += `<p class="mb-2"><strong class="text-blue-700">Ação de Processo:</strong> Com este volume de investimento, o risco de glosa está na formalidade. <strong class="font-semibold">Concentre-se em processos robustos</strong>: Timesheet rigoroso por projeto, centro de custo de P&D bem definido, e relatórios técnicos que comprovem a 'incerteza tecnológica' (diferenciando P&D de rotina).</p>`;
+                } else {
+                    recomendacaoHTML += `<p class="mb-2"><strong class="text-blue-700">Ação de Processo:</strong> Com investimento robusto, <strong class="font-semibold">crie um Comitê de Inovação (Técnico + Fiscal)</strong>. Este comitê deve aprovar formalmente quais projetos são elegíveis *antes* de iniciarem, garantindo que a documentação (dossiê) seja criada desde o Dia 0, e não retroativamente.</p>`;
+                }
+
+                // Aconselhamento por setor
+                switch(segmento) {
+                    case 'agroindustria':
+                        recomendacaoHTML += `<p class="mb-2"><strong class="text-blue-700">Ação Setorial:</strong> Para a Agroindústria (especialmente em GO), <strong class="font-semibold">explore parcerias com ICTs</strong> (SENAI, UFG, Embrapa). Projetos co-desenvolvidos com estas instituições fortalecem a caracterização de P&D e podem trazer co-financiamento (ex: EMBRAPII).</p>`;
+                        break;
+                    case 'software_ti':
+                        recomendacaoHTML += `<p class="mb-2"><strong class="text-blue-700">Ação Setorial:</strong> O desafio de Software é provar o P&D. <strong class="font-semibold">Seu dossiê técnico deve focar em 'O QUE' foi criado</strong> (novos algoritmos, métodos, IA) e 'POR QUE' era incerto, diferenciando de 'customização'. Use logs de versionamento (Git) e atas de definição de arquitetura como prova.</p>`;
+                        break;
+                    case 'quimico_farmaceutico':
+                        recomendacaoHTML += `<p class="mb-2"><strong class="text-blue-700">Ação Setorial:</strong> Use os benefícios de fluxo de caixa a seu favor. <strong class="font-semibold">Priorize a compra de equipamentos de laboratório</strong> necessários para seu P&D, utilizando a Redução de 50% de IPI e a Depreciação Acelerada (integral no ano) para reequipar sua planta com menor impacto financeiro imediato.</p>`;
+                        break;
+                }
+
+                document.getElementById('recomendacaoEstrategica').innerHTML = recomendacaoHTML;
+                recomendacaoCore.classList.remove('hidden'); // Exibir bloco de recomendação
+
+            } else {
+                resultsCore.classList.add('hidden');
+                recomendacaoCore.classList.add('hidden'); // Ocultar bloco de recomendação
+            }
+
+            // 5. Exibir Impacto Setorial (Bloco 5)
+            const impactCore = document.getElementById('impactCore');
+            const impactoSetor = document.getElementById('impactoSetor');
+            const impactoVolume = document.getElementById('impactoVolume');
+            const impactoEstrategia = document.getElementById('impactoEstrategia');
+
+            impactCore.classList.remove('hidden'); // Sempre mostra o bloco, mesmo que com dados padrão
+
+            switch (segmento) {
+                case 'quimico_farmaceutico':
+                    impactoSetor.innerText = "Este é um dos setores que mais utiliza a Lei do Bem, historicamente representando entre 20-30% do total de investimentos em P&D incentivados no país. (Dados ilustrativos)";
+                    impactoEstrategia.innerText = "Crucial para P&D em novos fármacos, biotecnologia e química fina, onde a incerteza tecnológica e os ciclos de desenvolvimento são longos e caros.";
+                    break;
+                case 'automotivo':
+                    impactoSetor.innerText = "Setor de uso intensivo. Muitas empresas combinam a Lei do Bem com os benefícios do Rota 2030 (mas sem sobrepor a mesma despesa).";
+                    impactoEstrategia.innerText = "Foco em eficiência energética, novos materiais, conectividade e eletrônica embarcada. O P&D é vital para a competitividade global.";
+                    break;
+                case 'agroindustria':
+                    impactoSetor.innerText = "Potencial gigante, mas historicamente sub-representado no uso da lei. O ecossistema em Goiás (Agro-Hubs, ICTs) é um facilitador.";
+                    impactoEstrategia.innerText = "O P&D é focado em biotecnologia (sementes, defensivos), agricultura de precisão (software/hardware) e novos produtos alimentícios.";
+                    break;
+                case 'software_ti':
+                    impactoSetor.innerText = "Crescimento acelerado no uso da lei. Importante diferenciar P&D (novos algoritmos, métodos, IA) de 'customização' ou 'implantação' de software, que não são elegíveis.";
+                    impactoEstrategia.innerText = "A 'incerteza tecnológica' é o fator chave para enquadrar projetos de software, especialmente em Inteligência Artificial, Big Data e novos protocolos.";
+                    break;
+                default:
+                    impactoSetor.innerText = "Todos os segmentos industriais são elegíveis, desde que realizem P&D com incerteza tecnológica.";
+                    impactoEstrategia.innerText = "A Lei do Bem é uma ferramenta horizontal, disponível para qualquer setor que busque criar novos produtos, processos ou serviços com novidade técnica.";
+            }
+
+            // Análise de Volume
+            if (despesasPD === 0) {
+                impactoVolume.innerText = "Insira um valor de Despesas Elegíveis em P&D para analisar o porte do seu investimento.";
+            } else if (despesasPD <= 500000) {
+                impactoVolume.innerText = `Seu investimento de ${formatBRL(despesasPD)} é um excelente ponto de partida, característico de empresas que estão estruturando seu processo formal de P&D.`;
+            } else if (despesasPD <= 5000000) {
+                impactoVolume.innerText = `Com ${formatBRL(despesasPD)}, sua indústria se posiciona como um investidor relevante em P&D, com potencial para criar inovações de impacto setorial.`;
+            } else {
+                impactoVolume.innerText = `Investimentos acima de R$ 5 Milhões (${formatBRL(despesasPD)}) colocam sua empresa no grupo das que mais utilizam a Lei do Bem, demonstrando um forte compromisso estratégico com a inovação.`;
+            }
+
+        }
+
+        // Adicionar Listeners de evento
+        document.addEventListener('DOMContentLoaded', () => {
+            // Formatar inputs de moeda enquanto o usuário digita (REMOVIDO)
+            /*
+            const currencyInputs = [
+                document.getElementById('lucroRealTributavel'),
+                document.getElementById('despesasPD'),
+                document.getElementById('despesasEquipamentos')
+            ];
+
+            currencyInputs.forEach(input => {
+                input.addEventListener('blur', (e) => {
+                    const value = parseCurrency(e.target.value);
+                    e.target.value = formatBRL(value);
+                    if (value === 0) e.target.value = ''; // Limpa se for zero
+                });
+                
+                input.addEventListener('focus', (e) => {
+                    const value = parseCurrency(e.target.value);
+                    e.target.value = (value === 0) ? '' : value;
+                });
+            });
+            */
+
+            // Adicionar listener a todos os inputs e selects para recalcular
+            const allInputs = document.querySelectorAll('input, select');
+            allInputs.forEach(el => {
+                el.addEventListener('change', simular);
+            });
+            
+            // Executar simulação inicial (para checar elegibilidade)
+            simular();
+        });
+    </script>
+
+</body>
+</html>
